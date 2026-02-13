@@ -25,6 +25,23 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.tokenizer import StreamingTokenizer, SIL, SIL_SHORT, SIL_LONG
 
 
+def encode_with_silence(text, tokenizer):
+    """
+    Encode text, replacing spaces with SIL tokens.
+
+    Splits on spaces so the tokenizer doesn't merge them with adjacent
+    characters (e.g. " the" as one token). Each space becomes a SIL.
+    """
+    tokens = []
+    chunks = text.split(' ')
+    for i, chunk in enumerate(chunks):
+        if i > 0:
+            tokens.append(SIL)  # space → silence
+        if chunk:
+            tokens.extend(tokenizer.encode(chunk))
+    return tokens
+
+
 def interleave_conversation(messages, tokenizer, thinking_pause_range=(2, 5)):
     """
     Convert a list of messages to interleaved token stream.
@@ -32,13 +49,15 @@ def interleave_conversation(messages, tokenizer, thinking_pause_range=(2, 5)):
     Returns list of token IDs where:
       - Even positions = input tokens (what world says)
       - Odd positions = output tokens (what model says)
+
+    Spaces in text are replaced with SIL tokens.
     """
     tokens = []
 
     for msg in messages:
         role = msg["role"]
         content = msg["content"]
-        msg_tokens = tokenizer.encode(content)
+        msg_tokens = encode_with_silence(content, tokenizer)
 
         if role == "user":
             # User tokens go to IN (even) positions, OUT gets <SIL>
