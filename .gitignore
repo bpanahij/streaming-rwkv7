@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.venv/
+venv/
+
+# CUDA compiled
+*.so
+*.o
+
+# Data files
+data/*.bin
+data/*.idx
+data/*.npy
+
+# Tokenizer vocab (downloaded at runtime)
+src/rwkv_vocab_v20230424.txt
+
+# Checkpoints
+checkpoints/
+*.pth
+*.ckpt
+
+# Logs
+wandb/
+lightning_logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+
+# Env
+.env
+.env.*
+
+# Misc
+.mypy_cache/
+.pytest_cache/
+core.*
+
+# Legacy (permission-locked, not part of new project)
+submodules/
+test_outputs/
+test/
+qdrant_v1.14.1
+snapshots/

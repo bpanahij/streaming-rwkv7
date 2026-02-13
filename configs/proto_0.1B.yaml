@@ -1,0 +1,35 @@
+# Streaming RWKV7 — 0.1B prototype (L12-D768)
+
+model:
+  n_layer: 12
+  n_embd: 768
+  head_size: 64
+  vocab_size: 65552  # 65536 base + 16 special tokens (aligned)
+  ctx_len: 4096
+  dropout: 0.0
+
+training:
+  batch_size: 96
+  micro_batch_size: 12  # gradient accumulation steps = batch_size / micro_batch_size
+  lr: 6e-4
+  lr_min: 6e-5
+  warmup_steps: 500
+  max_steps: 50000
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.99
+  grad_clip: 1.0
+  precision: "bf16-mixed"
+  gradient_checkpointing: true
+
+data:
+  train_data: "data/train"  # binidx prefix
+  val_data: "data/val"      # binidx prefix
+  ctx_len: 4096
+
+logging:
+  project: "streaming-rwkv"
+  log_every_n_steps: 10
+  val_every_n_steps: 100
+  save_every_n_steps: 1000
+  save_dir: "checkpoints"
